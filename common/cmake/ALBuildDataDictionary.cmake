@@ -89,18 +89,26 @@ else()
     COMMAND ${Python_EXECUTABLE} -m venv dd_build_env
     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
   )
-  
+
+  if( WIN32 )
+    set( _VENV_BIN_DIR "${CMAKE_CURRENT_BINARY_DIR}/dd_build_env/Scripts" )
+  else()
+    set( _VENV_BIN_DIR "${CMAKE_CURRENT_BINARY_DIR}/dd_build_env/bin" )
+  endif()
+  set( _VENV_PIP "${_VENV_BIN_DIR}/pip" )
+  set( _VENV_PYTHON "${_VENV_BIN_DIR}/python" )
+
   execute_process(
-    COMMAND ${CMAKE_CURRENT_BINARY_DIR}/dd_build_env/bin/pip install saxonche
+    COMMAND ${_VENV_PIP} install saxonche
     RESULT_VARIABLE _PIP_EXITCODE
   )
   
   if(_PIP_EXITCODE)
     message(FATAL_ERROR "Failed to install saxonche dependency")
   endif()
-  
+
   execute_process(
-    COMMAND ${CMAKE_CURRENT_BINARY_DIR}/dd_build_env/bin/python "${al-core_SOURCE_DIR}/xsltproc.py"
+    COMMAND ${_VENV_PYTHON} "${al-core_SOURCE_DIR}/xsltproc.py"
       -xsl "dd_data_dictionary.xml.xsl"
       -o "IDSDef.xml"
       -s "dd_data_dictionary.xml.xsd"

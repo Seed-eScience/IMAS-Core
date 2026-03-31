@@ -13,8 +13,17 @@ option( AL_PLUGINS "Enable plugin framework for tests and examples" OFF )
 option( AL_HLI_DOCS "Build the Sphinx-based High Level Interface documentation" OFF )
 option( AL_DOCS_ONLY "Don't build anything, except the Sphinx-based High Level Interface documentation" OFF )
 
-# Find Saxon XSLT processor
-find_package( SaxonHE REQUIRED )
+# Find Saxon XSLT processor. On Windows with vcpkg, `find_package(SaxonHE)` can
+# recurse through the toolchain override even when the caller already provided a
+# valid classpath. In that case, trust the explicit classpath instead.
+if( SaxonHE_CLASSPATH )
+  set( SaxonHE_FOUND TRUE )
+  if( NOT SaxonHE_VERSION )
+    set( SaxonHE_VERSION "Configured" )
+  endif()
+else()
+  find_package( SaxonHE REQUIRED )
+endif()
 
 if( NOT AL_DOWNLOAD_DEPENDENCIES )
   if( DEFINED ENV{AL_COMMON_PATH} )
